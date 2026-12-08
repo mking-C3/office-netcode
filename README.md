@@ -71,23 +71,33 @@ The rendered CLI follows FortiOS 7.6 syntax and the tests check its structure, b
 
 ### One edge port profile for every device
 
-TODO(MATT): Why one profile with dynamic VLAN beats per-port static VLANs, and what it costs when RADIUS is unreachable.
+**Decision:** every user and device port gets the same profile, and RADIUS chooses the VLAN. **Rejected:** a static VLAN on each port, set from a port map at install.
+
+Install labor always costs more than equipment. If the installer only has to mount the device and plug it into any open port, the network does the rest, and nobody has to read a port map correctly on site. The cost is a dependency on RADIUS. If it's unreachable, new devices can't be placed, which is why the NAC server sits in the main closet and why the fallback is Guest, with internet only.
 
 ### Static Dante ports instead of MAB
 
-TODO(MATT): Why audio ports skip authentication, and what you do instead to keep them safe.
+**Decision:** Dante audio ports use a fixed VLAN with no authentication. **Rejected:** MAB, the same as every other device.
+
+Audio and clock sync have to start the moment a device powers up. A room that goes silent because an authentication server was slow is a failure everyone in the meeting notices. The cost is that anything plugged into a Dante port lands on the audio VLAN. That's handled by keeping those ports in locked racks, logging every MAC address the switch learns, and giving the Dante VLAN no path to anything else.
 
 ### Zone-level policy instead of per-device rules
 
-TODO(MATT): What you give up by not writing rules per device, and why the trade is worth it.
+**Decision:** firewall rules are written zone to zone. **Rejected:** rules for each individual device.
+
+A 10 by 10 matrix is something a security reviewer and a facilities manager can both read, and adding a camera never touches the firewall. The cost is that devices inside an open zone can reach each other. NetFlow covers that gap, and where one device mattered, the video management server, the rule points at that host only.
 
 ### FortiLink-managed switches
 
-TODO(MATT): Why manage switches from the FortiGate instead of standalone, and the lock-in this creates.
+**Decision:** switches are managed from the FortiGate over FortiLink. **Rejected:** standalone switches, each with its own config.
+
+In most offices every room was built by a different integrator at a different time, so every room fails in its own way. One standard managed from one place fixes that for switches too. During an escalation there is one console to check, not five. The cost is vendor lock-in, and a FortiGate outage takes switch management down with it, though switching keeps working.
 
 ### Committing rendered config to git
 
-TODO(MATT): Why reviewers read generated CLI in the pull request, and the cost of keeping golden files current.
+**Decision:** the generated FortiOS config is committed to git. **Rejected:** rendering only at deploy time.
+
+A reviewer reads the exact config change in the pull request, before it reaches a device. It's the same habit as testing systems before they went to a site: problems show up on a bench instead of in a client's building. The cost is re-rendering on every change, and CI fails if someone forgets.
 
 ## License
 
