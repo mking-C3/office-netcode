@@ -1,23 +1,25 @@
-# Incident 02: TODO(MATT): short title
+# Incident 02: Firewall configuration from 45 minutes down to 10
 
-TODO(MATT): Write up a real network incident you worked. Use fictional names and documentation addresses (192.0.2.0/24, 10.0.0.0/8) instead of real ones.
+I manage more than 110 VPN tunnels to firewalls my employer owns, and most of those firewalls are Fortinet FortiGates. Every new unit needs a configuration before it goes out.
 
 ## Symptom
 
-TODO(MATT): What people noticed first, in their words, and when.
+Configuring each firewall took 30 to 45 minutes per unit.
 
 ## Impact
 
-TODO(MATT): Who or what was affected, for how long, and how you measured it.
+That time repeated for every unit deployed.
 
 ## Root cause
 
-TODO(MATT): The actual cause, traced to the source, and how you proved it.
+Each configuration was built by hand, even though only a few parameters change from one deployment to the next.
 
 ## Fix at the source
 
-TODO(MATT): What you changed to remove the cause, not just the symptom.
+Using Claude, I built a tool that creates the configuration from the few parameters that change per deployment. Everything that stays the same is built once, in the tool, instead of retyped for every unit.
 
 ## What changed after
 
-TODO(MATT): The lasting change: a monitor, a template, a test, a runbook, or a design rule in this repo.
+The tool is now used in production. Firewall configuration dropped from 30 to 45 minutes per unit to 5 to 10 minutes.
+
+The office-netcode repo applies the same idea to a whole office: the parts that differ per site live in one YAML file, and everything else is generated.

@@ -1,23 +1,25 @@
-# Incident 01: TODO(MATT): short title
+# Incident 01: The lamp that acted like a fuse
 
-TODO(MATT): Write up a real network incident you worked. Use fictional names and documentation addresses (192.0.2.0/24, 10.0.0.0/8) instead of real ones.
+About two weeks into my current role at an AV managed services provider, a projector in a system we actively monitored went silent. I called the cause in our weekly group meeting, days before anyone was on site.
 
 ## Symptom
 
-TODO(MATT): What people noticed first, in their words, and when.
+The projector suddenly stopped responding to monitoring.
 
 ## Impact
 
-TODO(MATT): Who or what was affected, for how long, and how you measured it.
+The room was without its projector until a technician could get to the site a few days later.
 
 ## Root cause
 
-TODO(MATT): The actual cause, traced to the source, and how you proved it.
+The projector lamp had shattered. A projector lamp acts like a fuse: when it fails that way, it cuts power to the projector, so the whole device drops off the network at once.
+
+I raised this in our weekly group meeting as my best guess, based on how the device had failed. When the technician went on site a few days later, a shattered lamp is what they found.
 
 ## Fix at the source
 
-TODO(MATT): What you changed to remove the cause, not just the symptom.
+The lamp was the failed part, and the site visit dealt with it.
 
-## What changed after
+## What it showed
 
-TODO(MATT): The lasting change: a monitor, a template, a test, a runbook, or a design rule in this repo.
+Monitoring tells you a device stopped answering. It doesn't tell you why. Knowing how the hardware fails turned a single "not responding" alert into a diagnosis before anyone was on site.

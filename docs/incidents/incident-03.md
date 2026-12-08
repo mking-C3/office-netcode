@@ -1,23 +1,23 @@
-# Incident 03: TODO(MATT): short title
+# Incident 03: A phase 2 mismatch outside my config
 
-TODO(MATT): Write up a real network incident you worked. Use fictional names and documentation addresses (192.0.2.0/24, 10.0.0.0/8) instead of real ones.
+A client's site-to-site VPN failed with a phase 2 mismatch, and the cause didn't appear to be anywhere in my side of the configuration.
 
 ## Symptom
 
-TODO(MATT): What people noticed first, in their words, and when.
+The tunnel failed at phase 2, the stage where the two ends agree on how to protect the traffic between the sites.
 
 ## Impact
 
-TODO(MATT): Who or what was affected, for how long, and how you measured it.
+Traffic that depended on the tunnel couldn't pass between the two sites.
 
 ## Root cause
 
-TODO(MATT): The actual cause, traced to the source, and how you proved it.
+A phase 2 mismatch between the two ends of the tunnel. My configuration didn't show the problem, which pointed at a difference on the client's end.
 
 ## Fix at the source
 
-TODO(MATT): What you changed to remove the cause, not just the symptom.
+I pasted the FortiGate debug output into Claude to help narrow down where the two ends disagreed. The debug output shows each step of the negotiation from my side, so it shows where the other end's settings differ even when I can't see their configuration.
 
-## What changed after
+## What it showed
 
-TODO(MATT): The lasting change: a monitor, a template, a test, a runbook, or a design rule in this repo.
+When my config looks right and the tunnel still fails, the debug output is the evidence that settles which side needs the change.
