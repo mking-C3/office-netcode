@@ -1,0 +1,25 @@
+# Switch port profiles shared by every site.
+# mode nac: 802.1X with EAP-TLS for managed endpoints, MAC authentication bypass (MAB) for
+#   everything else. The RADIUS server returns the VLAN name, so one profile covers every
+#   agentless device type. A device that fails both lands in the guest VLAN.
+# mode static: a fixed VLAN with no authentication, for ports where the device must come up
+#   before RADIUS answers or where the device is the network service itself.
+
+profiles:
+  - name: edge-nac
+    mode: nac
+    native_vlan: GUEST
+    qos: standard
+    description: "User and device edge port. 802.1X first, then MAB with dynamic VLAN."
+
+  - name: dante
+    mode: static
+    native_vlan: DANTE
+    qos: av
+    description: "Dante audio. Static so audio and clock sync start without waiting for RADIUS."
+
+  - name: mgmt-static
+    mode: static
+    native_vlan: MGMT
+    qos: standard
+    description: "Management servers in the MDF rack."

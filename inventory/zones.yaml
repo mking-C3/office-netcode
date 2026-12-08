@@ -1,0 +1,247 @@
+# Security zones and the inter-zone policy matrix.
+# This file is the single source for firewall policy. Every site renders the
+# rules whose source and destination zones both exist at that site.
+# Anything not listed here is denied by the FortiGate implicit deny, which is logged.
+
+zones:
+  - id: corporate
+    name: Corporate
+    description: Managed laptops and desktops that run the endpoint agent and authenticate with certificates.
+    agent: true
+    intrazone: deny
+    intrazone_rationale: Laptops have no reason to talk to each other directly, and peer traffic is how ransomware spreads.
+
+  - id: mtr
+    name: Conference Rooms
+    description: Microsoft Teams Rooms (MTR) consoles, room cameras, and room touch panels.
+    agent: false
+    intrazone: allow
+    intrazone_rationale: The room console, camera, and touch panel in a room work as one system and talk to each other.
+
+  - id: dante
+    name: Dante Audio
+    description: Dante audio endpoints, amplifiers, and the audio processor's Dante interface.
+    agent: false
+    intrazone: allow
+    intrazone_rationale: Dante discovery, clock sync, and audio flows are multicast and stay inside this VLAN.
+
+  - id: av_control
+    name: AV Control
+    description: Control processors, touch panels, displays, and video over IP encoders and decoders.
+    agent: false
+    intrazone: allow
+    intrazone_rationale: Control processors drive the displays and video endpoints in the same zone.
+
+  - id: building
+    name: Building Systems
+    description: Heating, ventilation, and air conditioning (HVAC) controllers, lighting control, and other BACnet devices.
+    agent: false
+    intrazone: allow
+    intrazone_rationale: BACnet device discovery uses broadcast within the VLAN.
+
+  - id: security
+    name: Physical Security
+    description: Cameras, door controllers, and the video management server.
+    agent: false
+    intrazone: allow
+    intrazone_rationale: Cameras stream to the video management server on the same VLAN.
+
+  - id: iot
+    name: IoT
+    description: Internet of Things (IoT) devices such as printers, sensors, and digital signage players.
+    agent: false
+    intrazone: deny
+    intrazone_rationale: These devices come from many vendors with uneven security, so they cannot reach each other.
+
+  - id: guest
+    name: Guest
+    description: Visitor devices and any wired device that fails authentication.
+    agent: false
+    intrazone: deny
+    intrazone_rationale: Guests cannot see each other's devices.
+
+  - id: management
+    name: Management
+    description: Switch, access point, and firewall management, the network access control (NAC) server, the log collector, and the jump host.
+    agent: true
+    intrazone: allow
+    intrazone_rationale: Management servers in this zone work together, such as the jump host reaching the log collector.
+
+  - id: internet
+    name: Internet
+    description: Everything outside the office, reached through the FortiGate WAN interface.
+    agent: false
+    intrazone: deny
+    intrazone_rationale: Traffic between two internet hosts never crosses this firewall.
+
+# Custom services. FortiOS already defines HTTP, HTTPS, SSH, SNMP, PING, and SYSLOG,
+# so those are marked predefined and are not rendered.
+services:
+  - {name: HTTP, predefined: true, protocol: tcp, ports: "80"}
+  - {name: HTTPS, predefined: true, protocol: tcp, ports: "443"}
+  - {name: SSH, predefined: true, protocol: tcp, ports: "22"}
+  - {name: SNMP, predefined: true, protocol: udp, ports: "161-162"}
+  - {name: PING, predefined: true, protocol: icmp}
+  - {name: SYSLOG, predefined: true, protocol: udp, ports: "514"}
+  - {name: TEAMS-MEDIA, protocol: udp, ports: "3478-3481", comment: "Microsoft Teams media relay"}
+  - {name: CRESTRON-CIP, protocol: tcp, ports: "41794 41796", comment: "Crestron control, plain and TLS"}
+  - {name: QSYS-CONTROL, protocol: tcp, ports: "1710", comment: "Q-SYS external control"}
+  - {name: BACNET, protocol: udp, ports: "47808", comment: "BACnet/IP"}
+  - {name: IPP, protocol: tcp, ports: "631", comment: "Internet Printing Protocol"}
+  - {name: RAW-PRINT, protocol: tcp, ports: "9100", comment: "Raw TCP printing"}
+  - {name: MQTT-TLS, protocol: tcp, ports: "8883", comment: "MQTT over TLS to vendor clouds"}
+
+# Every rule needs a rationale. Allow rules must name specific services.
+# dst_host limits a rule to one named host from the site inventory instead of the whole zone.
+rules:
+  - from: corporate
+    to: internet
+    action: allow
+    services: [HTTP, HTTPS]
+    rationale: "Managed endpoints reach software as a service (SaaS) apps and the web. Web filtering and TLS inspection apply here."
+
+  - from: corporate
+    to: iot
+    action: allow
+    services: [IPP, RAW-PRINT]
+    rationale: "Users print to office printers. Nothing else in the IoT zone is reachable from laptops."
+
+  - from: corporate
+    to: security
+    action: allow
+    services: [HTTPS]
+    dst_host: VMS
+    rationale: "Security staff open the video management server web client. Cameras are only reached through that server."
+
+  - from: mtr
+    to: internet
+    action: allow
+    services: [HTTPS, TEAMS-MEDIA]
+    rationale: "Teams Rooms join meetings through Microsoft 365. Media uses UDP 3478 to 3481."
+
+  - from: mtr
+    to: av_control
+    action: allow
+    services: [CRESTRON-CIP]
+    rationale: "The room console tells the room control system to wake the displays when a meeting starts."
+
+  - from: mtr
+    to: management
+    action: allow
+    services: [SYSLOG]
+    rationale: "Room devices send logs to the collector, so the SIEM sees devices that cannot run an agent."
+
+  - from: av_control
+    to: internet
+    action: allow
+    services: [HTTPS]
+    rationale: "Control processors and displays check in with the manufacturer cloud service for monitoring and firmware."
+
+  - from: av_control
+    to: dante
+    action: allow
+    services: [QSYS-CONTROL]
+    rationale: "Control processors send commands to the audio processor control port. Audio itself never leaves the Dante VLAN."
+
+  - from: av_control
+    to: management
+    action: allow
+    services: [SYSLOG]
+    rationale: "AV devices send logs to the collector, so the SIEM sees devices that cannot run an agent."
+
+  - from: building
+    to: management
+    action: allow
+    services: [SYSLOG]
+    rationale: "Building controllers send logs to the collector, so the SIEM sees devices that cannot run an agent."
+
+  - from: building
+    to: internet
+    action: deny
+    rationale: "Building controllers never need the internet. Vendor support connects through the jump host in the management zone."
+
+  - from: security
+    to: management
+    action: allow
+    services: [SYSLOG]
+    rationale: "Cameras and door controllers send logs to the collector, so the SIEM sees devices that cannot run an agent."
+
+  - from: security
+    to: internet
+    action: deny
+    rationale: "Cameras and door controllers have a long record of exposed web interfaces, so they stay off the internet."
+
+  - from: iot
+    to: internet
+    action: allow
+    services: [HTTPS, MQTT-TLS]
+    rationale: "Sensors and signage players reach their vendor cloud over TLS. Nothing on the internet can start a connection in."
+
+  - from: iot
+    to: management
+    action: allow
+    services: [SYSLOG]
+    rationale: "IoT devices that support syslog send it to the collector, so the SIEM sees them."
+
+  - from: iot
+    to: corporate
+    action: deny
+    rationale: "A compromised printer or sensor must never become a path to laptops."
+
+  - from: guest
+    to: internet
+    action: allow
+    services: [HTTP, HTTPS]
+    rationale: "Guests get web access only."
+
+  - from: guest
+    to: corporate
+    action: deny
+    rationale: "Guest devices are unmanaged and must never reach corporate endpoints."
+
+  - from: guest
+    to: management
+    action: deny
+    rationale: "Guest devices must never reach the management plane."
+
+  - from: management
+    to: internet
+    action: allow
+    services: [HTTPS]
+    rationale: "Administrators download firmware and reach vendor support portals."
+
+  - from: management
+    to: mtr
+    action: allow
+    services: [SSH, HTTPS, SNMP, PING]
+    rationale: "Administrators manage room devices from the jump host, and the monitoring server polls them."
+
+  - from: management
+    to: dante
+    action: allow
+    services: [HTTPS, PING]
+    rationale: "Administrators reach Dante device web pages for firmware and health checks."
+
+  - from: management
+    to: av_control
+    action: allow
+    services: [SSH, HTTPS, SNMP, PING, CRESTRON-CIP]
+    rationale: "Administrators load control programs and manage AV devices from the jump host."
+
+  - from: management
+    to: building
+    action: allow
+    services: [HTTPS, SNMP, PING, BACNET]
+    rationale: "The building management workstation polls controllers, and vendors reach them only through the jump host."
+
+  - from: management
+    to: security
+    action: allow
+    services: [SSH, HTTPS, SNMP, PING]
+    rationale: "Administrators manage cameras, door controllers, and the video management server from the jump host."
+
+  - from: management
+    to: iot
+    action: allow
+    services: [HTTPS, SNMP, PING]
+    rationale: "The monitoring server polls IoT devices, and administrators manage printers from the jump host."

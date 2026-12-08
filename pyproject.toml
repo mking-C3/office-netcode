@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "office-netcode"
+version = "0.1.0"
+description = "Office network configuration as code for FortiGate and FortiSwitch (FortiOS 7.6)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.7,<3",
+    "jinja2>=3.1,<4",
+    "typer>=0.12",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "yamllint>=1.35",
+]
+
+[project.scripts]
+netcode = "netcode.cli:app"
+
+[tool.setuptools]
+packages = ["netcode", "netcode.schema"]
+
+[tool.setuptools.package-dir]
+"netcode.schema" = "schema"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["UP047"]

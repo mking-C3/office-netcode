@@ -1,0 +1,48 @@
+# BRANCH-02: fictional branch office. No Dante audio or building systems at this site,
+# so the rules for those zones are not rendered here.
+site: BRANCH-02
+description: Branch office, one floor, one MDF
+
+fortigate:
+  hostname: BRANCH-02-FGT-01
+  model: FortiGate 70G
+  wan:
+    interface: wan1
+    address: 198.51.100.2/30
+    gateway: 198.51.100.1
+  fortilink:
+    interface: fortilink
+    address: 10.255.1.1/24
+  upstream_dns: [198.51.100.53, 203.0.113.53]
+
+# The branch authenticates against the HQ NAC server over the site-to-site VPN.
+# The VPN itself is out of scope for this repo.
+radius_servers:
+  - name: NAC-01
+    address: 10.10.90.10
+    secret_env: RADIUS_SECRET_BRANCH02
+
+logging:
+  syslog: 10.10.90.20
+  netflow: 10.10.90.21
+  netflow_port: 2055
+
+hosts: {}
+
+vlans:
+  - {id: 10, name: CORP, zone: corporate, subnet: 10.20.10.0/24, dhcp: {start: 10.20.10.100, end: 10.20.10.250}}
+  - {id: 20, name: MTR, zone: mtr, subnet: 10.20.20.0/24, dhcp: {start: 10.20.20.100, end: 10.20.20.200}}
+  - {id: 40, name: AVCTL, zone: av_control, subnet: 10.20.40.0/24, dhcp: {start: 10.20.40.100, end: 10.20.40.200}}
+  - {id: 60, name: SECURITY, zone: security, subnet: 10.20.60.0/24, dhcp: {start: 10.20.60.100, end: 10.20.60.200}}
+  - {id: 70, name: IOT, zone: iot, subnet: 10.20.70.0/24, dhcp: {start: 10.20.70.100, end: 10.20.70.200}}
+  - {id: 80, name: GUEST, zone: guest, subnet: 10.20.80.0/24, dhcp: {start: 10.20.80.20, end: 10.20.80.250, lease_seconds: 3600}}
+  - {id: 90, name: MGMT, zone: management, subnet: 10.20.90.0/24, dhcp: {start: 10.20.90.100, end: 10.20.90.150}}
+
+switches:
+  - name: BRANCH-02-MDF-SW01
+    serial: S124F0000000BR01
+    model: FortiSwitch 124F
+    location: MDF, floor 1
+    ports:
+      - {range: port1-port22, profile: edge-nac}
+      - {range: port23-port24, profile: mgmt-static}

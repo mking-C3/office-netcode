@@ -1,0 +1,57 @@
+# HQ-01: fictional headquarters office. All addresses are documentation or private ranges.
+site: HQ-01
+description: Headquarters, three floors, one MDF and one IDF
+
+fortigate:
+  hostname: HQ-01-FGT-01
+  model: FortiGate 200G
+  wan:
+    interface: wan1
+    address: 192.0.2.2/30
+    gateway: 192.0.2.1
+  fortilink:
+    interface: fortilink
+    address: 10.255.1.1/24
+  upstream_dns: [198.51.100.53, 203.0.113.53]
+
+radius_servers:
+  - name: NAC-01
+    address: 10.10.90.10
+    secret_env: RADIUS_SECRET_HQ01
+
+logging:
+  syslog: 10.10.90.20
+  netflow: 10.10.90.21
+  netflow_port: 2055
+
+hosts:
+  VMS: 10.10.60.10
+
+vlans:
+  - {id: 10, name: CORP, zone: corporate, subnet: 10.10.10.0/24, dhcp: {start: 10.10.10.100, end: 10.10.10.250}}
+  - {id: 20, name: MTR, zone: mtr, subnet: 10.10.20.0/24, dhcp: {start: 10.10.20.100, end: 10.10.20.200}}
+  - {id: 30, name: DANTE, zone: dante, subnet: 10.10.30.0/24, multicast: true, dhcp: {start: 10.10.30.100, end: 10.10.30.200}}
+  - {id: 40, name: AVCTL, zone: av_control, subnet: 10.10.40.0/24, dhcp: {start: 10.10.40.100, end: 10.10.40.200}}
+  - {id: 50, name: BLDG, zone: building, subnet: 10.10.50.0/24, dhcp: {start: 10.10.50.100, end: 10.10.50.200}}
+  - {id: 60, name: SECURITY, zone: security, subnet: 10.10.60.0/24, dhcp: {start: 10.10.60.100, end: 10.10.60.200}}
+  - {id: 70, name: IOT, zone: iot, subnet: 10.10.70.0/24, dhcp: {start: 10.10.70.100, end: 10.10.70.200}}
+  - {id: 80, name: GUEST, zone: guest, subnet: 10.10.80.0/24, dhcp: {start: 10.10.80.20, end: 10.10.80.250, lease_seconds: 3600}}
+  - {id: 90, name: MGMT, zone: management, subnet: 10.10.90.0/24, dhcp: {start: 10.10.90.100, end: 10.10.90.150}}
+
+switches:
+  - name: HQ-01-MDF-SW01
+    serial: S448E0000000HQ01
+    model: FortiSwitch 448E
+    location: MDF, floor 1
+    ports:
+      - {range: port1-port24, profile: edge-nac}
+      - {range: port25-port40, profile: dante}
+      - {range: port41-port44, profile: mgmt-static}
+
+  - name: HQ-01-IDF-SW01
+    serial: S448E0000000HQ02
+    model: FortiSwitch 448E
+    location: IDF, floor 3
+    ports:
+      - {range: port1-port40, profile: edge-nac}
+      - {range: port41-port46, profile: dante}
