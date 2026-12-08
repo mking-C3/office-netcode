@@ -1,0 +1,22 @@
+# ---- Managed switches and port assignments, from the port profiles in the inventory
+config switch-controller managed-switch
+{% for sw in switches %}
+    edit {{ sw.serial | q }}
+        set description {{ (sw.name ~ ", " ~ sw.model ~ ", " ~ sw.location) | q }}
+        set fsw-wan1-peer {{ fortilink.interface | q }}
+        set fsw-wan1-admin enable
+        config ports
+{% for port in sw.ports %}
+            edit {{ port.name | q }}
+                set description {{ port.profile.name | q }}
+                set vlan {{ port.profile.native_vlan | q }}
+{% if port.profile.security_policy %}
+                set port-security-policy {{ port.profile.security_policy | q }}
+{% endif %}
+                set qos-policy {{ port.profile.qos_policy | q }}
+            next
+{% endfor %}
+        end
+    next
+{% endfor %}
+end

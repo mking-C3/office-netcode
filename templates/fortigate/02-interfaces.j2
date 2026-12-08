@@ -1,0 +1,35 @@
+# ---- Interfaces: WAN, FortiLink, and one VLAN per zone segment
+config system interface
+    edit {{ wan.interface | q }}
+        set mode static
+        set ip {{ wan.ip }} {{ wan.netmask }}
+        set allowaccess ping
+        set role wan
+    next
+    edit {{ fortilink.interface | q }}
+        set ip {{ fortilink.ip }} {{ fortilink.netmask }}
+        set allowaccess ping fabric
+        set fortilink enable
+    next
+{% for v in vlans %}
+    edit {{ v.name | q }}
+        set vdom "root"
+        set ip {{ v.gateway }} {{ v.netmask }}
+        set allowaccess {{ "ping https ssh snmp" if v.is_mgmt else "ping" }}
+        set alias {{ v.zone_name | q }}
+        set description {{ ("Zone " ~ v.zone ~ ", VLAN " ~ v.id) | q }}
+        set role lan
+        set device-identification enable
+        set netflow-sampler both
+        set interface {{ fortilink.interface | q }}
+        set vlanid {{ v.id }}
+    next
+{% endfor %}
+end
+config router static
+    edit 1
+        set gateway {{ wan.gateway }}
+        set device {{ wan.interface | q }}
+        set comment "Default route"
+    next
+end

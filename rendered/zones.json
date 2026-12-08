@@ -1,0 +1,851 @@
+{
+  "source": "inventory/zones.yaml",
+  "note": "Rows are source zones, columns are destination zones.",
+  "zones": [
+    {
+      "id": "corporate",
+      "name": "Corporate",
+      "description": "Managed laptops and desktops that run the endpoint agent and authenticate with certificates.",
+      "agent": true
+    },
+    {
+      "id": "mtr",
+      "name": "Conference Rooms",
+      "description": "Microsoft Teams Rooms (MTR) consoles, room cameras, and room touch panels.",
+      "agent": false
+    },
+    {
+      "id": "dante",
+      "name": "Dante Audio",
+      "description": "Dante audio endpoints, amplifiers, and the audio processor's Dante interface.",
+      "agent": false
+    },
+    {
+      "id": "av_control",
+      "name": "AV Control",
+      "description": "Control processors, touch panels, displays, and video over IP encoders and decoders.",
+      "agent": false
+    },
+    {
+      "id": "building",
+      "name": "Building Systems",
+      "description": "Heating, ventilation, and air conditioning (HVAC) controllers, lighting control, and other BACnet devices.",
+      "agent": false
+    },
+    {
+      "id": "security",
+      "name": "Physical Security",
+      "description": "Cameras, door controllers, and the video management server.",
+      "agent": false
+    },
+    {
+      "id": "iot",
+      "name": "IoT",
+      "description": "Internet of Things (IoT) devices such as printers, sensors, and digital signage players.",
+      "agent": false
+    },
+    {
+      "id": "guest",
+      "name": "Guest",
+      "description": "Visitor devices and any wired device that fails authentication.",
+      "agent": false
+    },
+    {
+      "id": "management",
+      "name": "Management",
+      "description": "Switch, access point, and firewall management, the network access control (NAC) server, the log collector, and the jump host.",
+      "agent": true
+    },
+    {
+      "id": "internet",
+      "name": "Internet",
+      "description": "Everything outside the office, reached through the FortiGate WAN interface.",
+      "agent": false
+    }
+  ],
+  "cells": [
+    [
+      {
+        "action": "deny",
+        "kind": "intrazone",
+        "services": [],
+        "dst_host": null,
+        "rationale": "Laptops have no reason to talk to each other directly, and peer traffic is how ransomware spreads."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "HTTPS (TCP 443)"
+        ],
+        "dst_host": "VMS",
+        "rationale": "Security staff open the video management server web client. Cameras are only reached through that server."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "IPP (TCP 631)",
+          "RAW-PRINT (TCP 9100)"
+        ],
+        "dst_host": null,
+        "rationale": "Users print to office printers. Nothing else in the IoT zone is reachable from laptops."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "HTTP (TCP 80)",
+          "HTTPS (TCP 443)"
+        ],
+        "dst_host": null,
+        "rationale": "Managed endpoints reach software as a service (SaaS) apps and the web. Web filtering and TLS inspection apply here."
+      }
+    ],
+    [
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "intrazone",
+        "services": [],
+        "dst_host": null,
+        "rationale": "The room console, camera, and touch panel in a room work as one system and talk to each other."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "CRESTRON-CIP (TCP 41794, 41796)"
+        ],
+        "dst_host": null,
+        "rationale": "The room console tells the room control system to wake the displays when a meeting starts."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "SYSLOG (UDP 514)"
+        ],
+        "dst_host": null,
+        "rationale": "Room devices send logs to the collector, so the SIEM sees devices that cannot run an agent."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "HTTPS (TCP 443)",
+          "TEAMS-MEDIA (UDP 3478-3481)"
+        ],
+        "dst_host": null,
+        "rationale": "Teams Rooms join meetings through Microsoft 365. Media uses UDP 3478 to 3481."
+      }
+    ],
+    [
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "intrazone",
+        "services": [],
+        "dst_host": null,
+        "rationale": "Dante discovery, clock sync, and audio flows are multicast and stay inside this VLAN."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      }
+    ],
+    [
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "QSYS-CONTROL (TCP 1710)"
+        ],
+        "dst_host": null,
+        "rationale": "Control processors send commands to the audio processor control port. Audio itself never leaves the Dante VLAN."
+      },
+      {
+        "action": "allow",
+        "kind": "intrazone",
+        "services": [],
+        "dst_host": null,
+        "rationale": "Control processors drive the displays and video endpoints in the same zone."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "SYSLOG (UDP 514)"
+        ],
+        "dst_host": null,
+        "rationale": "AV devices send logs to the collector, so the SIEM sees devices that cannot run an agent."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "HTTPS (TCP 443)"
+        ],
+        "dst_host": null,
+        "rationale": "Control processors and displays check in with the manufacturer cloud service for monitoring and firmware."
+      }
+    ],
+    [
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "intrazone",
+        "services": [],
+        "dst_host": null,
+        "rationale": "BACnet device discovery uses broadcast within the VLAN."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "SYSLOG (UDP 514)"
+        ],
+        "dst_host": null,
+        "rationale": "Building controllers send logs to the collector, so the SIEM sees devices that cannot run an agent."
+      },
+      {
+        "action": "deny",
+        "kind": "rule",
+        "services": [],
+        "dst_host": null,
+        "rationale": "Building controllers never need the internet. Vendor support connects through the jump host in the management zone."
+      }
+    ],
+    [
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "intrazone",
+        "services": [],
+        "dst_host": null,
+        "rationale": "Cameras stream to the video management server on the same VLAN."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "SYSLOG (UDP 514)"
+        ],
+        "dst_host": null,
+        "rationale": "Cameras and door controllers send logs to the collector, so the SIEM sees devices that cannot run an agent."
+      },
+      {
+        "action": "deny",
+        "kind": "rule",
+        "services": [],
+        "dst_host": null,
+        "rationale": "Cameras and door controllers have a long record of exposed web interfaces, so they stay off the internet."
+      }
+    ],
+    [
+      {
+        "action": "deny",
+        "kind": "rule",
+        "services": [],
+        "dst_host": null,
+        "rationale": "A compromised printer or sensor must never become a path to laptops."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "intrazone",
+        "services": [],
+        "dst_host": null,
+        "rationale": "These devices come from many vendors with uneven security, so they cannot reach each other."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "SYSLOG (UDP 514)"
+        ],
+        "dst_host": null,
+        "rationale": "IoT devices that support syslog send it to the collector, so the SIEM sees them."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "HTTPS (TCP 443)",
+          "MQTT-TLS (TCP 8883)"
+        ],
+        "dst_host": null,
+        "rationale": "Sensors and signage players reach their vendor cloud over TLS. Nothing on the internet can start a connection in."
+      }
+    ],
+    [
+      {
+        "action": "deny",
+        "kind": "rule",
+        "services": [],
+        "dst_host": null,
+        "rationale": "Guest devices are unmanaged and must never reach corporate endpoints."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "intrazone",
+        "services": [],
+        "dst_host": null,
+        "rationale": "Guests cannot see each other's devices."
+      },
+      {
+        "action": "deny",
+        "kind": "rule",
+        "services": [],
+        "dst_host": null,
+        "rationale": "Guest devices must never reach the management plane."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "HTTP (TCP 80)",
+          "HTTPS (TCP 443)"
+        ],
+        "dst_host": null,
+        "rationale": "Guests get web access only."
+      }
+    ],
+    [
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "SSH (TCP 22)",
+          "HTTPS (TCP 443)",
+          "SNMP (UDP 161-162)",
+          "PING (ICMP)"
+        ],
+        "dst_host": null,
+        "rationale": "Administrators manage room devices from the jump host, and the monitoring server polls them."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "HTTPS (TCP 443)",
+          "PING (ICMP)"
+        ],
+        "dst_host": null,
+        "rationale": "Administrators reach Dante device web pages for firmware and health checks."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "SSH (TCP 22)",
+          "HTTPS (TCP 443)",
+          "SNMP (UDP 161-162)",
+          "PING (ICMP)",
+          "CRESTRON-CIP (TCP 41794, 41796)"
+        ],
+        "dst_host": null,
+        "rationale": "Administrators load control programs and manage AV devices from the jump host."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "HTTPS (TCP 443)",
+          "SNMP (UDP 161-162)",
+          "PING (ICMP)",
+          "BACNET (UDP 47808)"
+        ],
+        "dst_host": null,
+        "rationale": "The building management workstation polls controllers, and vendors reach them only through the jump host."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "SSH (TCP 22)",
+          "HTTPS (TCP 443)",
+          "SNMP (UDP 161-162)",
+          "PING (ICMP)"
+        ],
+        "dst_host": null,
+        "rationale": "Administrators manage cameras, door controllers, and the video management server from the jump host."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "HTTPS (TCP 443)",
+          "SNMP (UDP 161-162)",
+          "PING (ICMP)"
+        ],
+        "dst_host": null,
+        "rationale": "The monitoring server polls IoT devices, and administrators manage printers from the jump host."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "allow",
+        "kind": "intrazone",
+        "services": [],
+        "dst_host": null,
+        "rationale": "Management servers in this zone work together, such as the jump host reaching the log collector."
+      },
+      {
+        "action": "allow",
+        "kind": "rule",
+        "services": [
+          "HTTPS (TCP 443)"
+        ],
+        "dst_host": null,
+        "rationale": "Administrators download firmware and reach vendor support portals."
+      }
+    ],
+    [
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "default",
+        "services": [],
+        "dst_host": null,
+        "rationale": "No rule for this pair, so the FortiGate implicit deny applies and is logged."
+      },
+      {
+        "action": "deny",
+        "kind": "intrazone",
+        "services": [],
+        "dst_host": null,
+        "rationale": "Traffic between two internet hosts never crosses this firewall."
+      }
+    ]
+  ]
+}

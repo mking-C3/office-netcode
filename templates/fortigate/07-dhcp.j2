@@ -1,0 +1,19 @@
+# ---- DHCP: one scope per VLAN, DNS and NTP served by the FortiGate interface
+config system dhcp server
+{% for v in vlans if v.dhcp %}
+    edit {{ v.id }}
+        set dns-service local
+        set ntp-service local
+        set default-gateway {{ v.gateway }}
+        set netmask {{ v.netmask }}
+        set interface {{ v.name | q }}
+        set lease-time {{ v.dhcp.lease_seconds }}
+        config ip-range
+            edit 1
+                set start-ip {{ v.dhcp.start }}
+                set end-ip {{ v.dhcp.end }}
+            next
+        end
+    next
+{% endfor %}
+end

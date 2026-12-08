@@ -1,0 +1,21 @@
+# ---- Multicast. Dante discovery and PTP clock sync are multicast. IGMP snooping keeps it
+# off ports that did not ask for it, and the FortiGate acts as querier so memberships
+# do not time out when no multicast router is present.
+config switch-controller igmp-snooping
+    set aging-time 300
+    set flood-unknown-multicast disable
+end
+{% if multicast_vlans %}
+config system interface
+{% for v in multicast_vlans %}
+    edit {{ v.name | q }}
+        set switch-controller-igmp-snooping enable
+        set switch-controller-igmp-snooping-querier enable
+        set switch-controller-igmp-snooping-querier-addr {{ v.gateway }}
+        set switch-controller-igmp-snooping-proxy enable
+    next
+{% endfor %}
+end
+{% else %}
+# No multicast VLANs at this site.
+{% endif %}

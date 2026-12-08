@@ -1,0 +1,22 @@
+# ---- Port authentication. 802.1X first for managed endpoints, then MAB for devices
+# that cannot run a supplicant. A device that fails both lands in the guest VLAN.
+{% if nac_profiles %}
+config switch-controller security-policy 802-1X
+{% for p in nac_profiles %}
+    edit {{ p.security_policy | q }}
+        set security-mode 802.1X
+        set user-group "G-NAC"
+        set mac-auth-bypass enable
+        set guest-vlan enable
+        set guest-vlan-id {{ p.native_vlan | q }}
+        set guest-auth-delay 30
+        set auth-fail-vlan enable
+        set auth-fail-vlan-id {{ p.native_vlan | q }}
+        set framevid-apply enable
+        set radius-timeout-overwrite enable
+    next
+{% endfor %}
+end
+{% else %}
+# No authenticated port profiles at this site.
+{% endif %}

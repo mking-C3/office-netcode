@@ -1,0 +1,27 @@
+# ---- System: hostname, upstream DNS, and local DNS and NTP for every VLAN
+config system global
+    set hostname {{ fgt.hostname | q }}
+    set admin-https-ssl-versions tlsv1-3
+end
+config system dns
+    set primary {{ fgt.upstream_dns[0] }}
+{% if fgt.upstream_dns | length > 1 %}
+    set secondary {{ fgt.upstream_dns[1] }}
+{% endif %}
+end
+# Each VLAN uses its FortiGate interface as DNS and NTP server,
+# so no zone needs a firewall rule for DNS or NTP.
+config system dns-server
+{% for v in vlans %}
+    edit {{ v.name | q }}
+        set mode recursive
+    next
+{% endfor %}
+end
+config system ntp
+    set ntpsync enable
+    set type fortiguard
+    set server-mode enable
+    set interface {% for v in vlans %}{{ v.name | q }}{{ " " if not loop.last }}{% endfor %}
+
+end

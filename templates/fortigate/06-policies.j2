@@ -1,0 +1,27 @@
+# ---- Policies, generated from the zone matrix in inventory/zones.yaml.
+# Policy IDs come from each rule's position in zones.yaml, so they match across sites.
+# Every policy logs all traffic, and the implicit deny is logged too (see logging).
+config firewall policy
+{% for p in policies %}
+{% if p.skipped %}
+    # Skipped {{ p.id }} {{ p.name }}: {{ p.skipped }}
+{% else %}
+    edit {{ p.id }}
+        set name {{ p.name | q }}
+        set srcintf {{ p.srcintf | q }}
+        set dstintf {{ p.dstintf | q }}
+        set action {{ p.action }}
+        set srcaddr {{ p.srcaddr | q }}
+        set dstaddr {{ p.dstaddr | q }}
+        set schedule "always"
+        set service {% for s in p.services %}{{ s | q }}{{ " " if not loop.last }}{% endfor %}
+
+        set logtraffic all
+{% if p.nat %}
+        set nat enable
+{% endif %}
+        set comments {{ p.rationale | q }}
+    next
+{% endif %}
+{% endfor %}
+end

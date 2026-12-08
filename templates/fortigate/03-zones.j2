@@ -1,0 +1,11 @@
+# ---- Zones: policies are written zone to zone, never interface to interface
+config system zone
+{% for z in zones %}
+    edit {{ z.intf | q }}
+        set description {{ z.name | q }}
+        set intrazone {{ z.intrazone }}
+        set interface {% for m in z.members %}{{ m | q }}{{ " " if not loop.last }}{% endfor %}
+
+    next
+{% endfor %}
+end

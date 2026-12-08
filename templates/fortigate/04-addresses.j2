@@ -1,0 +1,23 @@
+# ---- Addresses: one subnet object per VLAN, one group per zone
+config firewall address
+{% for v in vlans %}
+    edit {{ ("N-" ~ v.name) | q }}
+        set subnet {{ v.network }} {{ v.netmask }}
+        set comment {{ ("VLAN " ~ v.id ~ ", " ~ v.zone_name) | q }}
+    next
+{% endfor %}
+{% for h in hosts %}
+    edit {{ h.name | q }}
+        set subnet {{ h.address }} 255.255.255.255
+    next
+{% endfor %}
+end
+config firewall addrgrp
+{% for z in zones if z.subnets %}
+    edit {{ z.group | q }}
+        set member {% for s in z.subnets %}{{ s | q }}{{ " " if not loop.last }}{% endfor %}
+
+        set comment {{ ("Zone " ~ z.name) | q }}
+    next
+{% endfor %}
+end

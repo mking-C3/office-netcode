@@ -1,0 +1,25 @@
+# ---- The network as a detection source: traffic logs to the SIEM, flow records to the collector
+config log syslogd setting
+    set status enable
+    set server {{ logging.syslog | string | q }}
+    set mode reliable
+    set format rfc5424
+end
+config log syslogd filter
+    set severity information
+    set forward-traffic enable
+    set local-traffic enable
+end
+config log setting
+    set fwpolicy-implicit-log enable
+end
+config system netflow
+    set active-flow-timeout 60
+    set inactive-flow-timeout 15
+    config collectors
+        edit 1
+            set collector-ip {{ logging.netflow | string | q }}
+            set collector-port {{ logging.netflow_port }}
+        next
+    end
+end

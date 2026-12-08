@@ -1,0 +1,11 @@
+# ---- Custom services used at this site (FortiOS predefines HTTP, HTTPS, SSH, SNMP, PING, SYSLOG)
+config firewall service custom
+{% for s in services %}
+    edit {{ s.name | q }}
+        set {{ s.protocol }}-portrange {{ s.ports }}
+{% if s.comment %}
+        set comment {{ s.comment | q }}
+{% endif %}
+    next
+{% endfor %}
+end

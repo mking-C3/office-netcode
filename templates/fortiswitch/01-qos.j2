@@ -1,0 +1,45 @@
+# ---- QoS. Dante ports trust CS7 (PTP clock sync), EF (Dante audio), and AF41 (video conferencing).
+# Edge ports trust only AF41, so a guest laptop cannot mark its traffic as audio or clock sync.
+config switch-controller qos ip-dscp-map
+    edit "DSCP-AV"
+        set description "PTP CS7, Dante EF, video AF41"
+        config map
+            edit "ptp-cs7"
+                set cos-queue 7
+                set diffserv "CS7"
+            next
+            edit "dante-ef"
+                set cos-queue 5
+                set diffserv "EF"
+            next
+            edit "video-af41"
+                set cos-queue 4
+                set diffserv "AF41"
+            next
+        end
+    next
+    edit "DSCP-EDGE"
+        set description "Video conferencing AF41 only"
+        config map
+            edit "video-af41"
+                set cos-queue 4
+                set diffserv "AF41"
+            next
+        end
+    next
+end
+config switch-controller qos queue-policy
+    edit "QP-STRICT"
+        set schedule strict
+        set rate-by kbps
+    next
+end
+config switch-controller qos qos-policy
+{% for name in qos_policies_used %}
+    edit {{ name | q }}
+        set default-cos 0
+        set trust-ip-dscp-map {{ ("DSCP-AV" if name == "QOS-AV" else "DSCP-EDGE") | q }}
+        set queue-policy "QP-STRICT"
+    next
+{% endfor %}
+end

@@ -1,0 +1,23 @@
+# ---- RADIUS for 802.1X and MAC authentication bypass (MAB).
+# EAP-TLS runs between the endpoint and the RADIUS server; the switch only relays it.
+# For MAB, the RADIUS server profiles the device and returns its VLAN name in
+# Tunnel-Private-Group-Id, which the switch applies to the port.
+# Shared secrets are never stored in git. The deploy playbook sets them from the
+# environment variable named below.
+config user radius
+{% for r in radius %}
+    edit {{ r.name | q }}
+        set server {{ r.address | string | q }}
+        set secret {{ ("<set at deploy from " ~ r.secret_env ~ ">") | q }}
+        set auth-type auto
+        set nas-id-type hostname
+        set acct-interim-interval 600
+    next
+{% endfor %}
+end
+config user group
+    edit "G-NAC"
+        set member {% for r in radius %}{{ r.name | q }}{{ " " if not loop.last }}{% endfor %}
+
+    next
+end
