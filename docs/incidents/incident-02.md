@@ -1,6 +1,6 @@
 # Incident 02: Firewall configuration from 45 minutes down to 10
 
-I manage more than 110 VPN tunnels to firewalls my employer owns, and most of those firewalls are Fortinet FortiGates. Every new unit needs a configuration before it goes out.
+I manage more than 150 VPN tunnels, including direct site-to-site VPNs with clients. 110 of them run to firewalls my employer leases to clients for air-gapped AV networks, and most of those firewalls are Fortinet FortiGates. Every new unit needs a configuration before it goes out.
 
 ## Symptom
 
