@@ -162,5 +162,21 @@ def export_matrix(
     typer.echo(f"wrote {target}")
 
 
+@app.command("export-vars")
+def export_vars(
+    site: Annotated[str, typer.Option("--site", help="Site name, such as HQ-01.")],
+    out: Annotated[Path, typer.Option("--out", help="JSON file for ansible include_vars.")],
+    root: RootOpt = Path("."),
+) -> None:
+    """Export one site as variables for the Ansible playbook in deploy/."""
+    from netcode.ansible import site_vars
+
+    inv = _load(root)
+    names = _sites(inv, site, False)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(site_vars(inv, names[0]), indent=2) + "\n", encoding="utf-8", newline="\n")
+    typer.echo(f"wrote {out}")
+
+
 if __name__ == "__main__":
     app()

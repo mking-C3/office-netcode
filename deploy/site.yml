@@ -1,0 +1,150 @@
+# Apply one site's design to a FortiGate through the FortiOS REST API.
+# Check mode is the default. Nothing changes unless you pass -e apply=true.
+#
+#   ansible-playbook -i deploy/inventory.yml deploy/site.yml --limit lab --diff
+#   ansible-playbook -i deploy/inventory.yml deploy/site.yml --limit lab --diff -e apply=true
+- name: Apply office-netcode design
+  hosts: all
+  gather_facts: false
+  serial: 1
+  vars:
+    apply_changes: "{{ apply | default(false) | bool }}"
+    repo_root: "{{ playbook_dir }}/.."
+    vars_file: "{{ playbook_dir }}/vars/{{ netcode_site }}.json"
+
+  tasks:
+    - name: Say which mode this run is in
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} ({{ netcode_site }}): {{ 'APPLYING CHANGES' if apply_changes else 'check mode, no changes' }}"
+
+    - name: Validate the inventory before touching a device
+      ansible.builtin.command:
+        cmd: netcode validate --root {{ repo_root }}
+      delegate_to: localhost
+      changed_when: false
+      check_mode: false
+
+    - name: Export this site's variables
+      ansible.builtin.command:
+        cmd: netcode export-vars --site {{ netcode_site }} --root {{ repo_root }} --out {{ vars_file }}
+      delegate_to: localhost
+      changed_when: false
+      check_mode: false
+
+    - name: Load this site's variables
+      ansible.builtin.include_vars:
+        file: "{{ vars_file }}"
+
+    - name: Require RADIUS secrets when applying
+      ansible.builtin.assert:
+        that: lookup('ansible.builtin.env', item.secret_env) | length > 0
+        fail_msg: "Set the {{ item.secret_env }} environment variable before applying."
+      loop: "{{ fgt_radius_servers }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: apply_changes
+
+    - name: Apply design objects
+      check_mode: "{{ not apply_changes }}"
+      block:
+        - name: VLAN interfaces
+          fortinet.fortios.fortios_system_interface:
+            vdom: "{{ vdom }}"
+            access_token: "{{ fortios_access_token }}"
+            state: present
+            system_interface: "{{ item }}"
+          loop: "{{ fgt_interfaces }}"
+          loop_control:
+            label: "{{ item.name }}"
+
+        - name: Zones
+          fortinet.fortios.fortios_system_zone:
+            vdom: "{{ vdom }}"
+            access_token: "{{ fortios_access_token }}"
+            state: present
+            system_zone: "{{ item }}"
+          loop: "{{ fgt_zones }}"
+          loop_control:
+            label: "{{ item.name }}"
+
+        - name: Addresses
+          fortinet.fortios.fortios_firewall_address:
+            vdom: "{{ vdom }}"
+            access_token: "{{ fortios_access_token }}"
+            state: present
+            firewall_address: "{{ item }}"
+          loop: "{{ fgt_addresses }}"
+          loop_control:
+            label: "{{ item.name }}"
+
+        - name: Address groups
+          fortinet.fortios.fortios_firewall_addrgrp:
+            vdom: "{{ vdom }}"
+            access_token: "{{ fortios_access_token }}"
+            state: present
+            firewall_addrgrp: "{{ item }}"
+          loop: "{{ fgt_addrgrps }}"
+          loop_control:
+            label: "{{ item.name }}"
+
+        - name: Custom services
+          fortinet.fortios.fortios_firewall_service_custom:
+            vdom: "{{ vdom }}"
+            access_token: "{{ fortios_access_token }}"
+            state: present
+            firewall_service_custom: "{{ item }}"
+          loop: "{{ fgt_services }}"
+          loop_control:
+            label: "{{ item.name }}"
+
+        - name: RADIUS servers
+          fortinet.fortios.fortios_user_radius:
+            vdom: "{{ vdom }}"
+            access_token: "{{ fortios_access_token }}"
+            state: present
+            user_radius:
+              name: "{{ item.name }}"
+              server: "{{ item.server }}"
+              auth_type: "{{ item.auth_type }}"
+              secret: "{{ lookup('ansible.builtin.env', item.secret_env) | default(omit, true) }}"
+          loop: "{{ fgt_radius_servers }}"
+          loop_control:
+            label: "{{ item.name }}"
+          no_log: true
+
+        - name: RADIUS user group
+          fortinet.fortios.fortios_user_group:
+            vdom: "{{ vdom }}"
+            access_token: "{{ fortios_access_token }}"
+            state: present
+            user_group: "{{ fgt_radius_group }}"
+
+        - name: DHCP servers
+          fortinet.fortios.fortios_system_dhcp_server:
+            vdom: "{{ vdom }}"
+            access_token: "{{ fortios_access_token }}"
+            state: present
+            system_dhcp_server: "{{ item }}"
+          loop: "{{ fgt_dhcp_servers }}"
+          loop_control:
+            label: "{{ item.interface }}"
+
+        - name: Firewall policies
+          fortinet.fortios.fortios_firewall_policy:
+            vdom: "{{ vdom }}"
+            access_token: "{{ fortios_access_token }}"
+            state: present
+            firewall_policy: "{{ item }}"
+          loop: "{{ fgt_policies }}"
+          loop_control:
+            label: "{{ item.policyid }} {{ item.name }}"
+
+        - name: Switch port authentication policies
+          fortinet.fortios.fortios_switch_controller_security_policy_802_1x:
+            vdom: "{{ vdom }}"
+            access_token: "{{ fortios_access_token }}"
+            state: present
+            switch_controller_security_policy_802_1x: "{{ item }}"
+          loop: "{{ fsw_security_policies }}"
+          loop_control:
+            label: "{{ item.name }}"

@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: yamllint
+        run: yamllint .
+      - name: ruff
+        run: |
+          ruff check .
+          ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: pytest
+        run: pytest -q
+
+  netcode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: netcode validate
+        run: netcode validate
+      - name: netcode diff against golden files
+        run: |
+          set +e
+          netcode diff --all --markdown > diff.md
+          status=$?
+          cat diff.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+      - name: Rendered config changes in this pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          {
+            echo "## Rendered config changes in this pull request"
+            echo
+            if git diff --quiet "origin/${BASE_REF}...HEAD" -- rendered/; then
+              echo "No changes to rendered/."
+            else
+              echo '```diff'
+              git diff "origin/${BASE_REF}...HEAD" -- rendered/ | head -c 900000
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

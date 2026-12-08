@@ -78,3 +78,15 @@ def test_export_matrix(repo, tmp_path):
     result = runner.invoke(app, ["export-matrix", "--root", str(repo), "--out", str(out)])
     assert result.exit_code == 0
     assert out.read_text(encoding="utf-8") == (repo / "rendered/zones.json").read_text(encoding="utf-8")
+
+
+def test_export_vars_matches_rendered_policy(repo, tmp_path):
+    out = tmp_path / "HQ-01.json"
+    result = runner.invoke(app, ["export-vars", "--site", "HQ-01", "--root", str(repo), "--out", str(out)])
+    assert result.exit_code == 0, result.output
+    data = json.loads(out.read_text(encoding="utf-8"))
+    rendered = (repo / "rendered/HQ-01/fortigate.conf").read_text(encoding="utf-8")
+    for policy in data["fgt_policies"]:
+        assert f'    edit {policy["policyid"]}\n        set name "{policy["name"]}"' in rendered
+    assert all("secret" not in r for r in data["fgt_radius_servers"])
+    assert data["fsw_security_policies"][0]["mac_auth_bypass"] == "enable"

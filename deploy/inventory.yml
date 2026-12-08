@@ -1,0 +1,27 @@
+# Staged rollout groups. Every address here is fictional.
+# Run one group at a time with --limit: lab, then pilot, then remaining.
+all:
+  vars:
+    ansible_connection: httpapi
+    ansible_network_os: fortinet.fortios.fortios
+    ansible_httpapi_use_ssl: true
+    ansible_httpapi_validate_certs: true
+    ansible_httpapi_port: 443
+    fortios_access_token: "{{ lookup('ansible.builtin.env', 'FORTIOS_ACCESS_TOKEN') }}"
+    vdom: root
+  children:
+    lab:
+      hosts:
+        LAB-FGT-01:
+          ansible_host: 10.99.0.1
+          netcode_site: BRANCH-02
+    pilot:
+      hosts:
+        BRANCH-02-FGT-01:
+          ansible_host: 10.20.90.1
+          netcode_site: BRANCH-02
+    remaining:
+      hosts:
+        HQ-01-FGT-01:
+          ansible_host: 10.10.90.1
+          netcode_site: HQ-01
